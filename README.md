@@ -2,12 +2,19 @@
 
 Research code for dissipative preparation of quantum spin-chain states, including the AKLT and Majumdar–Ghosh models. This repository is a reviewed migration of the original FU Berlin GitLab project.
 
+See the [paper preprint](https://arxiv.org/abs/2311.05258).
+
 - `python/my_lib/` contains the models and trajectory analysis helpers.
 - `python/mp_scripts/` contains spectra, gap estimation, and trajectory scripts.
+- `python/majumdar_ghosh.ipynb` contains model checks and analysis of Majumdar–Ghosh results.
 
 The Python code uses NumPy, SciPy, QuTiP, h5py, and the companion `jtools` package. Install the companion package into the same environment before using the analysis helpers.
 
 Historical datasets are external inputs. The trajectory scripts store results in HDF5.
+
+Start the Majumdar–Ghosh notebook from the `python/` directory. Set `ISING_RESERVOIR_DATA` in the kernel environment to the directory containing `mg_excited_states/` and `mg_propagation/`. It defaults to `pickle/` relative to the notebook working directory. When an aggregate is missing, the notebook can generate it from the per-trajectory files in that data directory.
+
+Install `nbstripout` into the active environment and run `nbstripout --install --attributes .gitattributes` once per clone. The Git clean filter removes saved code outputs and execution counts when notebooks are staged.
 
 The AKLT and Majumdar–Ghosh single-trajectory runners use QuTiP 5. Pass `--data-dir` to select the directory containing the model's initialization pickle and pre-created run folders. Use `--seed` to replay a trajectory with the same model input and software versions. Each output stores the seed used by the solver.
 

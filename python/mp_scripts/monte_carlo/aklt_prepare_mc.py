@@ -9,11 +9,15 @@ import numpy as np
 import AKLT
 import pickle
 import argparse
+from pathlib import Path
+
+import qutip as qt
 from jtools import qutip_tools as qtools
 
 parser = argparse.ArgumentParser(description="Prepare data for monte carlo propagation")
 parser.add_argument("n", help="The length of the chain", type=int)
 parser.add_argument("-postfix", help="Postfix name", type=str, default="")
+parser.add_argument("--data-root", type=Path, default=Path("/local_scratch/jlangbehn/ising_reservoir/pickle"))
 args = parser.parse_args()
 
 n = args.n
@@ -49,7 +53,7 @@ aklt_mc_init = {
 logger.info('Trying to open eigenstates')
 try:
     with open(
-        f"/local_scratch/jlangbehn/ising_reservoir/pickle/aklt_excited_states/aklt_excited_states_{n}.p",
+        args.data_root / "aklt_excited_states" / f"aklt_excited_states_{n}.p",
         "rb",
     ) as file:
         logger.info('Found eigenstates')
@@ -73,16 +77,16 @@ try:
 
     aklt_mc_init["p2_evals"] = p_evals_list
     aklt_mc_init["eigenenergies"] = evals[1:]
-    aklt_mc_init["psi_max"] = psi_max
+    aklt_mc_init["psi_max"] = qt.Qobj(psi_max, dims=psi_aklt.dims)
     aklt_mc_init["p2_min"] = min(p_evals_list)
     aklt_mc_init["p2_max"] = p2_max[1]
     aklt_mc_init["eigenenergie_p2_max"] = p2_max[0]
 except FileNotFoundError:
-    aklt_mc_init["psi_rand"] = qt.rand_ket(3 ** n, dims=psi_aklt.dims)
+    aklt_mc_init["psi_rand"] = qt.rand_ket(psi_aklt.dims[0])
     logger.warning("AKLT excited-state input is missing")
 
-with open(
-    f"/local_scratch/jlangbehn/ising_reservoir/pickle/aklt_propagation/monte_carlo/aklt_mc_init_{n}{postfix}.p",
-    "wb",
-) as file:
+output = args.data_root / "aklt_propagation" / "monte_carlo" / f"aklt_mc_init_{n}{postfix}.p"
+output.parent.mkdir(parents=True, exist_ok=True)
+with output.open("wb") as file:
     pickle.dump(aklt_mc_init, file)
+logger.info("Wrote AKLT initialization to %s", output)

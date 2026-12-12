@@ -142,12 +142,9 @@ def mg_ground_state(n, orth=False):
     """
     v1 = qt.tensor(n // 2 * [qtools.s2_state(0, 0, s1=1 / 2, s2=1 / 2)])
     v1 /= v1.norm()
-    v2 = np.array(v1).reshape(n * [2])
-    v2 = v2.transpose(np.roll(range(n), -1)).reshape((2 ** n, 1))
-    v2 = qt.Qobj(v2, dims=v1.dims)
-    v2 /= v2.norm()
+    v2 = v1.permute(list(np.roll(range(n), -1)))
     if orth:
-        w1, w2 = scipy.linalg.orth(np.array([v1, v2])[:, :, 0].T).T
+        w1, w2 = scipy.linalg.orth(qtools.qt_to_np([v1, v2])[:, :, 0].T).T
         w1, w2 = qt.Qobj(w1, dims=v1.dims), qt.Qobj(w2, dims=v2.dims)
         return w1, w2
     return v1, v2

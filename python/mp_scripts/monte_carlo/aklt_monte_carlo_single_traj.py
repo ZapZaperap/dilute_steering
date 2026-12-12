@@ -68,7 +68,7 @@ try:
     p0_list = init_dict["p0_list"]
     p1_list = init_dict["p1_list"]
     p2_list = init_dict["p2_list"]
-    e_ops += p0_list + p1_list + p2_list
+    e_ops.extend([*p0_list, *p1_list, *p2_list])
 except KeyError:
     logger.info('Without projection expectation values')
 

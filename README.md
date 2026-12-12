@@ -19,4 +19,6 @@ Install `nbstripout` into the active environment and run `nbstripout --install -
 
 The AKLT and Majumdar–Ghosh single-trajectory runners use QuTiP 5. Pass `--data-dir` to select the directory containing the model's initialization pickle and pre-created run folders. Use `--seed` to replay a trajectory with the same model input and software versions. Each output stores the seed used by the solver.
 
+The corresponding `*_prepare_mc.py` scripts accept `--data-root` to select the root that contains the excited-state inputs and propagation directories. For direct script execution, add `python/my_lib/` to `PYTHONPATH` so those scripts can import the model modules.
+
 The scripts log run progress to standard error. When calling the library from a notebook or another application, configure Python's `logging` module in that caller to display status messages or enable debug diagnostics.

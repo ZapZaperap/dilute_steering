@@ -9,7 +9,7 @@ See the [paper preprint](https://arxiv.org/abs/2311.05258).
 - `python/majumdar_ghosh.ipynb` contains model checks and analysis of Majumdar–Ghosh results.
 - `mathematica/` contains symbolic calculations for the spin-chain models. Generated cells were stripped from the notebook sources.
 
-The Python code uses NumPy, SciPy, QuTiP, h5py, and the companion `jtools` package. Install the companion package into the same environment before using the analysis helpers.
+The Python code uses NumPy, SciPy, QuTiP, h5py, and the companion `jtools` package. With the repositories cloned side by side, install the common environment with `python -m pip install -r ../jtools/requirements.txt ../jtools`.
 
 Historical datasets are external inputs. The trajectory scripts store results in HDF5.
 

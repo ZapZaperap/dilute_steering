@@ -1,0 +1,968 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+Notebook[{
+Cell[CellGroupData[{
+Cell["Init", "Section",
+ CellChangeTimes->{{3.902809500906353*^9, 
+  3.90280950694678*^9}},ExpressionUUID->"96c52c4e-ff9c-433c-939e-\
+3d3d8c6f73d0"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"Clear", "[", "Commutator", "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Commutator", "[", 
+     RowBox[{"A_", ",", "B_"}], "]"}], ":=", 
+    RowBox[{
+     RowBox[{"A", ".", "B"}], "-", 
+     RowBox[{"B", ".", "A"}]}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Clear", "[", 
+    RowBox[{"LiouvilleDissipator", ",", "LiouvilleCommutator"}], "]"}], ";"}],
+   "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"LiouvilleDissipator", ":", " ", 
+    RowBox[{
+     RowBox[{
+     "Returns", " ", "the", " ", "superoperator", " ", "matrix", " ", 
+      "representation", " ", "of", " ", 
+      SuperscriptBox["A\[Bullet]B", "\[Dagger]"]}], "-", 
+     RowBox[{
+      FractionBox["1", "2"], 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{
+         SuperscriptBox["B", "\[Dagger]"], "A"}], ",", "\[Bullet]"}], 
+       "}"}]}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"LiouvilleDissipator", "[", 
+     RowBox[{"A_", ",", "B_"}], "]"}], ":=", 
+    RowBox[{
+     RowBox[{"KroneckerProduct", "[", 
+      RowBox[{"A", ",", 
+       RowBox[{"Transpose", "[", 
+        RowBox[{"ConjugateTranspose", "[", "B", "]"}], "]"}]}], "]"}], "-", 
+     RowBox[{
+      RowBox[{"1", "/", "2"}], "*", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"KroneckerProduct", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"ConjugateTranspose", "[", "B", "]"}], ".", "A"}], ",", 
+          RowBox[{"IdentityMatrix", "[", 
+           RowBox[{
+            RowBox[{"Dimensions", "[", "A", "]"}], "[", 
+            RowBox[{"[", "1", "]"}], "]"}], "]"}]}], "]"}], "+", 
+        RowBox[{"KroneckerProduct", "[", 
+         RowBox[{
+          RowBox[{"IdentityMatrix", "[", 
+           RowBox[{
+            RowBox[{"Dimensions", "[", "A", "]"}], "[", 
+            RowBox[{"[", "1", "]"}], "]"}], "]"}], ",", 
+          RowBox[{"Transpose", "[", 
+           RowBox[{
+            RowBox[{"ConjugateTranspose", "[", "B", "]"}], ".", "A"}], 
+           "]"}]}], "]"}]}], ")"}]}]}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"LiouvilleCommutator", ":", " ", 
+    RowBox[{
+     RowBox[{
+     "Returns", " ", "the", " ", "superoperator", " ", "matrix", " ", 
+      "representation", " ", "of", " ", "A\[Bullet]"}], " ", "-", " ", 
+     "\[Bullet]A"}]}], " ", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"LiouvilleCommutator", "[", "A_", "]"}], ":=", 
+   RowBox[{
+    RowBox[{"KroneckerProduct", "[", 
+     RowBox[{"A", ",", 
+      RowBox[{"IdentityMatrix", "[", 
+       RowBox[{
+        RowBox[{"Dimensions", "[", "A", "]"}], "[", 
+        RowBox[{"[", "1", "]"}], "]"}], "]"}]}], "]"}], "-", 
+    RowBox[{"KroneckerProduct", "[", 
+     RowBox[{
+      RowBox[{"IdentityMatrix", "[", 
+       RowBox[{
+        RowBox[{"Dimensions", "[", "A", "]"}], "[", 
+        RowBox[{"[", "1", "]"}], "]"}], "]"}], ",", 
+      RowBox[{"Transpose", "[", "A", "]"}]}], "]"}]}]}], ";"}]}], "Input",
+ InitializationCell->True,
+ CellLabel->"In[52]:=",ExpressionUUID->"9475310b-b6c7-47d2-832d-3264e970888c"]
+}, Closed]],
+
+Cell[CellGroupData[{
+Cell["No mixing", "Section",
+ CellChangeTimes->{{3.902809515203684*^9, 3.9028095232814627`*^9}, {
+  3.902815689394956*^9, 
+  3.9028156924345493`*^9}},ExpressionUUID->"10f7e649-7aa7-456f-b3c9-\
+890fe51f3c13"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"psi1", ",", "psi2", ",", "psi3"}], "}"}], "=", 
+   RowBox[{"IdentityMatrix", "[", "3", "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h123", "=", 
+   RowBox[{
+    RowBox[{"TensorProduct", "[", 
+     RowBox[{"psi2", ",", "psi3"}], "]"}], "+", 
+    RowBox[{"TensorProduct", "[", 
+     RowBox[{"psi3", ",", "psi2"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h123", "//", "MatrixForm"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L123", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi1", ",", "psi2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"L123", "//", "MatrixForm"}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"-", "I"}], "*", "\[Alpha]", "*", 
+     RowBox[{"LiouvilleCommutator", "[", "h123", "]"}]}], "+", 
+    RowBox[{"\[Gamma]", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L123", ",", "L123"}], "]"}]}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "//", "MatrixForm"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{"Print", "[", "\"\<Liouvillian eigenvalues\>\"", 
+  "]"}], "\[IndentingNewLine]", 
+ RowBox[{"dynEvals", "=", 
+  RowBox[{"dynGen", "//", "Eigenvalues"}]}]}], "Input",
+ CellChangeTimes->{{3.902809543080665*^9, 3.902809687163467*^9}, {
+  3.902816224295967*^9, 3.902816224567224*^9}, {3.90281626893239*^9, 
+  3.9028162890788507`*^9}, {3.9029037441135817`*^9, 3.902903755369453*^9}},
+ CellLabel->"In[57]:=",ExpressionUUID->"b492977f-de70-4ab2-b812-81f2ae93e56d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{"Print", "[", "\"\<Gap (linear order in \[Gamma]):\>\"", 
+  "]"}], "\[IndentingNewLine]", 
+ RowBox[{"FullSimplify", "[", 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"Normal", "[", 
+       RowBox[{"Series", "[", 
+        RowBox[{
+         RowBox[{"dynEvals", "[", 
+          RowBox[{"[", 
+           RowBox[{"2", ";;"}], "]"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"\[Gamma]", ",", "0", ",", "1"}], "}"}]}], "]"}], "]"}], "//",
+       "Re"}], "//", "Max"}], "//", "Abs"}], ",", 
+   RowBox[{"Assumptions", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\[Alpha]", "\[Element]", "Reals"}], ",", 
+      RowBox[{"\[Gamma]", ">", "0"}]}], "}"}]}]}], "]"}]}], "Input",
+ CellChangeTimes->{{3.902903360404067*^9, 3.9029033887370768`*^9}, 
+   3.9029034584968452`*^9, {3.902903505482729*^9, 3.902903538058375*^9}, {
+   3.90290357108392*^9, 3.902903585369904*^9}, {3.902903616235787*^9, 
+   3.902903623977865*^9}, {3.902903713377823*^9, 3.902903734777657*^9}},
+ CellLabel->
+  "In[215]:=",ExpressionUUID->"0851176a-df93-4b39-a07e-15f3c1eb63a7"]
+}, Open  ]]
+}, Open  ]],
+
+Cell["Unique thermal steady state", "Section",
+ CellChangeTimes->{{3.908253747551087*^9, 
+  3.908253756613764*^9}},ExpressionUUID->"bca110c8-74ca-429a-8e6f-\
+8926e65953c4"],
+
+Cell[CellGroupData[{
+Cell["Liouvillian Spectrum reduced to cooled link", "Section",
+ CellChangeTimes->{{3.9064331842221823`*^9, 
+  3.906433194589512*^9}},ExpressionUUID->"82c6b4f0-7909-4521-8eef-\
+e9ba5189cd6f"],
+
+Cell["Non Nilpotent Jump Operators", "Text",
+ CellChangeTimes->{{3.90643350810832*^9, 
+  3.906433527899624*^9}},ExpressionUUID->"3c9bd6b8-ecec-4a74-b3fc-\
+ea5ab0ac5c88"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"psi1", ",", "psi2", ",", "psi3"}], "}"}], "=", 
+   RowBox[{"IdentityMatrix", "[", "3", "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L1", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi1", ",", "psi2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L2", "=", 
+   RowBox[{
+    RowBox[{"TensorProduct", "[", 
+     RowBox[{"psi2", ",", "psi3"}], "]"}], "+", 
+    RowBox[{"TensorProduct", "[", 
+     RowBox[{"psi3", ",", "psi2"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{"\[Gamma]1", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L1", ",", "L1"}], "]"}]}], "+", 
+    RowBox[{"\[Gamma]2", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L2", ",", "L2"}], "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"dynGen", "//", "Eigenvalues"}], "\[IndentingNewLine]", 
+ RowBox[{"FullSimplify", "[", 
+  RowBox[{
+   RowBox[{"%", "/.", 
+    RowBox[{"{", 
+     RowBox[{"\[Gamma]2", "->", "\[Gamma]1"}], "}"}]}], ",", 
+   RowBox[{"Assumptions", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"\[Gamma]1", ">", "0"}], "}"}]}]}], "]"}]}], "Input",
+ CellChangeTimes->{{3.906433207485805*^9, 3.906433416676656*^9}, {
+  3.906433568588127*^9, 3.9064336234994*^9}},
+ CellLabel->
+  "In[316]:=",ExpressionUUID->"a4afeac7-59e8-43f0-b6a4-32a76bdfe0cd"]
+}, Open  ]],
+
+Cell["Indirect Jump Operators", "Text",
+ CellChangeTimes->{{3.90643350810832*^9, 
+  3.906433549403626*^9}},ExpressionUUID->"89afd351-0859-49ea-8a17-\
+e3a5b82b9cad"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"psi1", ",", "psi2", ",", "psi3", ",", "psi4"}], "}"}], "=", 
+   RowBox[{"IdentityMatrix", "[", "4", "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L3", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi3", ",", "psi4"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L2", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi2", ",", "psi3"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L1", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi1", ",", "psi2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{"\[Gamma]3", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L3", ",", "L3"}], "]"}]}], "+", 
+    RowBox[{"\[Gamma]2", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L2", ",", "L2"}], "]"}]}], "+", 
+    RowBox[{"\[Gamma]1", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L1", ",", "L1"}], "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"dynGen", "//", "Eigenvalues"}], "\[IndentingNewLine]", 
+ RowBox[{"%", "/.", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"\[Gamma]2", "->", "\[Gamma]1"}], ",", 
+    RowBox[{"\[Gamma]3", "->", "\[Gamma]1"}]}], "}"}]}]}], "Input",
+ CellChangeTimes->{{3.906433207485805*^9, 3.906433416676656*^9}, {
+  3.906433637515786*^9, 3.906433699172413*^9}, {3.906434458295594*^9, 
+  3.906434523089047*^9}},
+ CellLabel->
+  "In[348]:=",ExpressionUUID->"cd1f46bb-7a43-4d7d-bbde-5d98df86c2c7"]
+}, Open  ]],
+
+Cell["Cycling within the hot subspace", "Text",
+ CellChangeTimes->{{3.906434550488989*^9, 3.906434558362419*^9}, {
+  3.9064346558582983`*^9, 
+  3.906434664903265*^9}},ExpressionUUID->"5b0f1016-bb95-4f39-9e04-\
+d6be02ae7687"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"psi1", ",", "psi2", ",", "psi3", ",", "psi4"}], "}"}], "=", 
+   RowBox[{"IdentityMatrix", "[", "4", "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L4", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi4", ",", "psi3"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L3", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi3", ",", "psi4"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L2", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi2", ",", "psi3"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L1", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{"psi1", ",", "psi2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{"\[Gamma]4", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L4", ",", "L4"}], "]"}]}], "+", 
+    RowBox[{"\[Gamma]3", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L3", ",", "L3"}], "]"}]}], "+", 
+    RowBox[{"\[Gamma]2", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L2", ",", "L2"}], "]"}]}], "+", 
+    RowBox[{"\[Gamma]1", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L1", ",", "L1"}], "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"dynGen", "//", "Eigenvalues"}], "\[IndentingNewLine]", 
+ RowBox[{"%", "/.", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"\[Gamma]2", "->", "\[Gamma]1"}], ",", 
+    RowBox[{"\[Gamma]3", "->", "\[Gamma]1"}], ",", 
+    RowBox[{"\[Gamma]4", "->", "\[Gamma]1"}]}], "}"}]}]}], "Input",
+ CellChangeTimes->{{3.906433207485805*^9, 3.906433416676656*^9}, {
+  3.906433637515786*^9, 3.906433699172413*^9}, {3.906434458295594*^9, 
+  3.906434523089047*^9}, {3.9064346817297564`*^9, 3.9064347107199993`*^9}},
+ CellLabel->
+  "In[365]:=",ExpressionUUID->"bb462a75-f29d-4a76-bcbe-05454b30f0c5"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell["Mixing 2 states", "Section",
+ CellChangeTimes->{{3.902810138669915*^9, 3.902810143659931*^9}, {
+  3.902816620047553*^9, 
+  3.902816621751575*^9}},ExpressionUUID->"474ebd48-6b41-459d-b738-\
+12ce645bcf2b"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"hRot", "=", 
+   RowBox[{"RotationMatrix", "[", "\[Phi]", "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"hRot", "=", 
+    RowBox[{"RotationMatrix", "[", 
+     RowBox[{"\[Phi]", ",", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", "0", ",", "0"}], "}"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psi2", "=", 
+   RowBox[{"hRot", ".", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "1", ",", "0"}], "}"}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"psi3", "=", 
+    RowBox[{"hRot", ".", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "1"}], "}"}]}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h123", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[Delta]1", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{
+        RowBox[{"psi2", "/.", 
+         RowBox[{"\[Theta]", "->", 
+          RowBox[{"-", "\[Theta]"}]}]}], ",", "psi2"}], "]"}]}], "+", 
+     RowBox[{"\[Delta]2", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{
+        RowBox[{"psi3", "/.", 
+         RowBox[{"\[Theta]", "->", 
+          RowBox[{"-", "\[Theta]"}]}]}], ",", "psi3"}], "]"}]}]}], "//", 
+    "FullSimplify"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h123", "//", "MatrixForm"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L123", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"1", ",", "0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "1", ",", "0"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"h123", "//", "Eigenvalues"}]}], "Input",
+ CellChangeTimes->{{3.902810286590667*^9, 3.9028103307287083`*^9}, {
+  3.9028103737292433`*^9, 3.902810418546332*^9}, {3.902810449539588*^9, 
+  3.902810488079069*^9}, {3.90281053273835*^9, 3.902810556945355*^9}, {
+  3.9028106575247087`*^9, 3.9028106935174932`*^9}, {3.902810770013356*^9, 
+  3.902810806699195*^9}, {3.902811143548834*^9, 3.902811164631425*^9}, {
+  3.90281665143806*^9, 3.9028166516108847`*^9}},
+ CellLabel->
+  "In[341]:=",ExpressionUUID->"beee965e-48a0-4776-be81-8466f8791078"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"-", "I"}], "*", 
+     RowBox[{"LiouvilleCommutator", "[", "h123", "]"}]}], "+", 
+    RowBox[{"\[Gamma]", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L123", ",", "L123"}], "]"}]}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"dynGen", "//", "MatrixForm"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynEvals", "=", 
+   RowBox[{"dynGen", "//", "Eigenvalues"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{3.902810435763796*^9, 3.902810444065509*^9}, {
+   3.902810495998603*^9, 3.902810502132222*^9}, {3.902810563450115*^9, 
+   3.902810564926676*^9}, {3.902810676745811*^9, 3.902810677389587*^9}, 
+   3.902810791955905*^9, {3.902816682891158*^9, 3.9028166917849083`*^9}, {
+   3.902816837033203*^9, 3.902816837226294*^9}},
+ CellLabel->
+  "In[369]:=",ExpressionUUID->"c8b6ed47-4cab-494d-965a-ab1431ea35cb"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"pHot", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"0", ",", "1", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "1", ",", "0"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psi2", ".", "pHot", ".", "psi2"}], "//", 
+  "FullSimplify"}], "\[IndentingNewLine]", 
+ RowBox[{"psi3", ".", "pHot", ".", "psi3"}]}], "Input",
+ CellChangeTimes->{{3.902816899163198*^9, 3.902816938695088*^9}},
+ CellLabel->
+  "In[382]:=",ExpressionUUID->"b4dcf921-05eb-4626-96d1-54b29ec5e029"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"realAssumptions", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\[Alpha]", ">", "0"}], ",", 
+     RowBox[{"\[Delta]1", ">", "0"}], ",", 
+     RowBox[{"\[Delta]2", ">", "0"}], ",", 
+     RowBox[{"\[Gamma]", ">", "0"}], ",", 
+     RowBox[{"\[CapitalDelta]12", ">", "0"}], ",", 
+     RowBox[{"\[Phi]", "\[Element]", "Reals"}]}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynEvalsO1", "=", 
+   RowBox[{
+    RowBox[{"Normal", "[", 
+     RowBox[{"Series", "[", 
+      RowBox[{"dynEvals", ",", 
+       RowBox[{"{", 
+        RowBox[{"\[Gamma]", ",", "0", ",", "1"}], "}"}]}], "]"}], "]"}], "/.", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\[Delta]1", "-", "\[Delta]2"}], "->", "\[CapitalDelta]12"}], 
+     "}"}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"dynEvalsO1", "=", 
+  RowBox[{
+   RowBox[{"FullSimplify", "[", 
+    RowBox[{"dynEvalsO1", ",", 
+     RowBox[{"Assumptions", "->", "realAssumptions"}]}], "]"}], "/.", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\[Delta]1", "-", "\[Delta]2"}], "->", "\[CapitalDelta]12"}], 
+    "}"}]}]}], "\[IndentingNewLine]", 
+ RowBox[{"dynEvalsO1", "=", 
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{
+    RowBox[{"Re", "[", "dynEvalsO1", "]"}], ",", 
+    RowBox[{"Assumptions", "->", "realAssumptions"}]}], "]"}]}]}], "Input",
+ CellChangeTimes->{{3.9028166693800488`*^9, 3.9028167352765903`*^9}, {
+  3.902816794783105*^9, 3.9028168145756083`*^9}, {3.90281703371662*^9, 
+  3.902817225520463*^9}, {3.9028173695726213`*^9, 3.902817400608939*^9}, {
+  3.902817618748499*^9, 3.90281767332976*^9}, {3.902817785239085*^9, 
+  3.902817789116789*^9}, {3.902817965914299*^9, 3.902817981133894*^9}, {
+  3.902818025902514*^9, 3.9028180321476192`*^9}},
+ CellLabel->
+  "In[472]:=",ExpressionUUID->"40620993-db04-446e-bb9f-38a1a57def11"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell["Mixing 3 states", "Section",
+ CellChangeTimes->{{3.902810138669915*^9, 3.902810143659931*^9}, {
+  3.902816620047553*^9, 3.902816621751575*^9}, {3.902818279498789*^9, 
+  3.90281828059121*^9}},ExpressionUUID->"9ffa2b70-e50e-4bb0-8ec3-\
+5736422d9f5b"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"r1", "=", 
+   RowBox[{"RotationMatrix", "[", 
+    RowBox[{"\[Phi]1", ",", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "0", ",", "0"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"r2", "=", 
+   RowBox[{"RotationMatrix", "[", 
+    RowBox[{"\[Phi]2", ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "1", ",", "0"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"r3", "=", 
+   RowBox[{"RotationMatrix", "[", 
+    RowBox[{"\[Phi]3", ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"hRot", "=", 
+   RowBox[{"0", "*", 
+    RowBox[{"IdentityMatrix", "[", "4", "]"}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"hRot", "[", 
+    RowBox[{"[", 
+     RowBox[{
+      RowBox[{"2", ";;"}], ",", 
+      RowBox[{"2", ";;"}]}], "]"}], "]"}], "=", 
+   RowBox[{"r2", ".", "r3"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psi1", "=", 
+   RowBox[{"{", 
+    RowBox[{"1", ",", "0", ",", "0", ",", "0"}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psi2", "=", 
+   RowBox[{"hRot", ".", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "1", ",", "0", ",", "0"}], "}"}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psi3", "=", 
+   RowBox[{"hRot", ".", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "1", ",", "0"}], "}"}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psi4", "=", 
+   RowBox[{"hRot", ".", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "1"}], "}"}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psiBasis", "=", 
+   RowBox[{"{", 
+    RowBox[{"psi1", ",", "psi2", ",", "psi3", ",", "psi4"}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"pHot", "=", 
+    RowBox[{"TensorProduct", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "1", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "1", ",", "0", ",", "0"}], "}"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h1234", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[Delta]1", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{"psi2", ",", "psi2"}], "]"}]}], "+", 
+     RowBox[{"\[Delta]2", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{"psi3", ",", "psi3"}], "]"}]}], "+", 
+     RowBox[{"\[Delta]3", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{"psi4", ",", "psi4"}], "]"}]}]}], "//", "FullSimplify"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h1234", "//", "MatrixForm"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"L1234", "=", 
+   RowBox[{"TensorProduct", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"1", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "1", ",", "0", ",", "0"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h1234", "//", "Eigenvalues"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"-", "I"}], "*", 
+     RowBox[{"LiouvilleCommutator", "[", "h1234", "]"}]}], "+", 
+    RowBox[{"\[Gamma]", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"L1234", ",", "L1234"}], "]"}]}]}]}], ";"}]}], "Input",
+ CellChangeTimes->{{3.902818635149682*^9, 3.902818709385269*^9}, {
+  3.902818761301283*^9, 3.902818939302989*^9}, {3.902819086451861*^9, 
+  3.902819090759089*^9}, {3.90281992694409*^9, 3.902819961656067*^9}, {
+  3.902822219776246*^9, 3.902822225437154*^9}, {3.902824382498303*^9, 
+  3.902824382796734*^9}, {3.902887679317799*^9, 3.902887679582953*^9}, {
+  3.902887712797038*^9, 3.902887713214541*^9}, {3.902887912773815*^9, 
+  3.9028879680763807`*^9}, {3.902888034476362*^9, 3.9028880386923*^9}, {
+  3.90288828590858*^9, 3.902888334234741*^9}},
+ CellLabel->"In[6]:=",ExpressionUUID->"8f405624-d670-487d-b542-f02fa3d1dd88"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"dynGen", "/.", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\[Phi]2", "->", "1"}], ",", 
+     RowBox[{"\[Phi]3", "->", "1.3"}], ",", 
+     RowBox[{"\[Delta]1", "->", "1"}], ",", 
+     RowBox[{"\[Delta]2", "->", "2"}], ",", 
+     RowBox[{"\[Delta]3", "->", "3"}], ",", 
+     RowBox[{"\[Gamma]", "->", "0.1"}]}], "}"}]}], "//", 
+  "Eigenvalues"}]], "Input",
+ CellChangeTimes->{{3.9028897812131033`*^9, 3.902889781948542*^9}, {
+  3.9028898145549498`*^9, 3.9028898611650963`*^9}},
+ CellLabel->
+  "In[315]:=",ExpressionUUID->"1d4d798d-0420-408e-92c7-b30160c75269"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{"qValues", "=", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"psi2", ".", "pHot", ".", "psi2"}], ",", 
+     RowBox[{"psi3", ".", "pHot", ".", "psi3"}], ",", 
+     RowBox[{"psi4", ".", "pHot", ".", "psi4"}]}], "}"}], "//", 
+   "FullSimplify"}]}], "\[IndentingNewLine]", 
+ RowBox[{"Table", "[", 
+  RowBox[{
+   RowBox[{"Minimize", "[", 
+    RowBox[{"x", ",", 
+     RowBox[{"{", 
+      RowBox[{"\[Phi]1", ",", "\[Phi]2", ",", "\[Phi]3"}], "}"}]}], "]"}], 
+   ",", 
+   RowBox[{"{", 
+    RowBox[{"x", ",", "qValues"}], "}"}]}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{"qValues", "/.", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"\[Phi]2", "->", 
+     RowBox[{"\[Pi]", "/", "4"}]}], ",", 
+    RowBox[{"\[Phi]3", "->", 
+     RowBox[{"\[Pi]", "/", "4"}]}]}], "}"}]}]}], "Input",
+ CellChangeTimes->{{3.902887734014557*^9, 3.9028877894146223`*^9}, {
+  3.902888278674499*^9, 3.9028882788964043`*^9}, {3.9028899172586823`*^9, 
+  3.90288996665956*^9}},
+ CellLabel->
+  "In[345]:=",ExpressionUUID->"8d0a1b0b-dbf5-4d30-bc72-eddbdb7aac7c"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"realAssumptions", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\[Phi]1", "\[Element]", "Reals"}], ",", 
+     RowBox[{"\[Phi]2", "\[Element]", "Reals"}], ",", 
+     RowBox[{"\[Phi]3", "\[Element]", "Reals"}]}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"hDiag", "=", 
+   RowBox[{
+    RowBox[{"psiBasis", ".", "h1234", ".", 
+     RowBox[{"Transpose", "[", "psiBasis", "]"}]}], "//", "FullSimplify"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"LDiag", "=", 
+   RowBox[{
+    RowBox[{"psiBasis", ".", "L1234", ".", 
+     RowBox[{"Transpose", "[", "psiBasis", "]"}]}], "//", "FullSimplify"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dynGen", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"-", "I"}], "*", 
+     RowBox[{"LiouvilleCommutator", "[", "hDiag", "]"}]}], "+", 
+    RowBox[{"\[Gamma]", "*", 
+     RowBox[{"LiouvilleDissipator", "[", 
+      RowBox[{"LDiag", ",", "LDiag"}], "]"}]}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"dynGen", "=", 
+    RowBox[{"FullSimplify", "[", 
+     RowBox[{"dynGen", ",", 
+      RowBox[{"Assumptions", "->", "realAssumptions"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{"dynGen", "//", "MatrixForm"}]}], "Input",
+ CellChangeTimes->{{3.9028243900139933`*^9, 3.90282443412869*^9}, {
+  3.9028244702053623`*^9, 3.9028245372190733`*^9}, {3.902887693133279*^9, 
+  3.902887694604549*^9}},
+ CellLabel->"In[40]:=",ExpressionUUID->"c8ef45db-7a81-4e39-b3bd-8dd20e2bc236"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell["Case study", "Subsubsection",
+ CellChangeTimes->{{3.902889989850404*^9, 
+  3.9028899914381723`*^9}},ExpressionUUID->"d0b53b0e-5e52-4b33-8afb-\
+42df82dbadf2"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"Clear", "[", "GapFunc", "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"\[Phi]Insert", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\[Phi]2", "->", 
+      RowBox[{"RandomReal", "[", 
+       RowBox[{"{", 
+        RowBox[{"0", ",", 
+         RowBox[{"2", "\[Pi]"}]}], "}"}], "]"}]}], ",", 
+     RowBox[{"\[Phi]3", "->", 
+      RowBox[{"RandomReal", "[", 
+       RowBox[{"{", 
+        RowBox[{"0", ",", 
+         RowBox[{"2", "\[Pi]"}]}], "}"}], "]"}]}]}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"qMin", "=", 
+  RowBox[{"Min", "[", 
+   RowBox[{"qValues", "/.", "\[Phi]Insert"}], 
+   "]"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"GapFunc", "[", 
+    RowBox[{
+    "\[Gamma]I_", ",", "\[Delta]1I_", ",", "\[Delta]2I_", ",", 
+     "\[Delta]3I_"}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{"Sort", "[", 
+     RowBox[{"Abs", "[", 
+      RowBox[{"Re", "[", 
+       RowBox[{"Eigenvalues", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"dynGen", "/.", "\[Phi]Insert"}], "/.", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"\[Gamma]", "->", "\[Gamma]I"}], ",", 
+            RowBox[{"\[Delta]1", "->", "\[Delta]1I"}], ",", 
+            RowBox[{"\[Delta]2", "->", "\[Delta]2I"}], ",", 
+            RowBox[{"\[Delta]3", "->", "\[Delta]3I"}]}], "}"}]}], "//", "N"}],
+         "]"}], "]"}], "]"}], "]"}], "[", 
+    RowBox[{"[", "2", "]"}], "]"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{3.9028900076905813`*^9, 3.902890233017593*^9}, {
+  3.902890570219256*^9, 3.902890604464038*^9}},
+ CellLabel->
+  "In[408]:=",ExpressionUUID->"5f223b2b-4d10-4f12-97e7-501336134765"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"Plot", "[", 
+    RowBox[{
+     RowBox[{"{", "\[IndentingNewLine]", 
+      RowBox[{
+       RowBox[{"GapFunc", "[", 
+        RowBox[{
+        "\[Gamma]", ",", "\[Delta]1", ",", "\[Delta]2", ",", "\[Delta]3"}], 
+        "]"}], ",", 
+       RowBox[{"\[Gamma]", "*", 
+        RowBox[{"qMin", "/", "2"}]}]}], "\[IndentingNewLine]", "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"\[Gamma]", ",", "0", ",", "1"}], "}"}], ",", 
+     RowBox[{"PlotRange", "\[Rule]", "All"}]}], "]"}], ",", 
+   "\[IndentingNewLine]", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Delta]1", ",", "1"}], "}"}], ",", 
+     RowBox[{"-", "1"}], ",", "5"}], "}"}], ",", "\[IndentingNewLine]", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Delta]2", ",", "2"}], "}"}], ",", 
+     RowBox[{"-", "1"}], ",", "5"}], "}"}], ",", "\[IndentingNewLine]", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"\[Delta]3", ",", "3"}], "}"}], ",", 
+     RowBox[{"-", "1"}], ",", "5"}], "}"}]}], "\[IndentingNewLine]", 
+  "]"}]], "Input",
+ CellChangeTimes->{{3.902890354330571*^9, 3.902890452296821*^9}, {
+  3.9028910655588408`*^9, 3.902891069501812*^9}},
+ CellLabel->
+  "In[412]:=",ExpressionUUID->"b504b998-87a3-4b70-8645-8b9e155736a4"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell["Artificial Liouvillian", "Subsubsection",
+ CellChangeTimes->{{3.9028896912690372`*^9, 
+  3.9028896970158243`*^9}},ExpressionUUID->"83ff5e5a-775d-4ef0-b24e-\
+476eb376d56e"],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"vec1", "=", 
+   RowBox[{"psi2", "[", 
+    RowBox[{"[", 
+     RowBox[{"2", ";;"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"vec2", "=", 
+   RowBox[{"psi3", "[", 
+    RowBox[{"[", 
+     RowBox[{"2", ";;"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"vec3", "=", 
+   RowBox[{"psi4", "[", 
+    RowBox[{"[", 
+     RowBox[{"2", ";;"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"h123", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"\[Delta]1", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{"vec1", ",", "vec1"}], "]"}]}], "+", 
+     RowBox[{"\[Delta]2", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{"vec2", ",", "vec2"}], "]"}]}], "+", 
+     RowBox[{"\[Delta]3", "*", 
+      RowBox[{"TensorProduct", "[", 
+       RowBox[{"vec3", ",", "vec3"}], "]"}]}]}], "//", "FullSimplify"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"LiouvilleCommutator", "[", "h123", 
+  "]"}], "\[IndentingNewLine]"}], "Input",
+ CellChangeTimes->{{3.902888466043207*^9, 3.902888494075089*^9}, {
+  3.902888547584365*^9, 3.902888607842758*^9}, {3.902888655712613*^9, 
+  3.90288868133598*^9}, {3.902888938102569*^9, 3.902888950774599*^9}},
+ CellLabel->
+  "In[233]:=",ExpressionUUID->"c1f8817d-30d3-48a6-adb4-cab7974f8938"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"lArt", "=", "0"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"Do", "[", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"cVec", "=", 
+      RowBox[{"Flatten", "[", 
+       RowBox[{"TensorProduct", "[", 
+        RowBox[{
+         RowBox[{"UnitVector", "[", 
+          RowBox[{"3", ",", "i"}], "]"}], ",", 
+         RowBox[{"UnitVector", "[", 
+          RowBox[{"3", ",", "j"}], "]"}]}], "]"}], "]"}]}], ";", 
+     "\[IndentingNewLine]", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"i", "==", "1"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"lArt", "+=", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"-", "\[Gamma]"}], "/", "2"}], "*", 
+         RowBox[{"TensorProduct", "[", 
+          RowBox[{"cVec", ",", "cVec"}], "]"}]}]}]}], "\[IndentingNewLine]", 
+      "]"}], ";", "\[IndentingNewLine]", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"j", "==", "1"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"lArt", "+=", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"-", "\[Gamma]"}], "/", "2"}], "*", 
+         RowBox[{"TensorProduct", "[", 
+          RowBox[{"cVec", ",", "cVec"}], "]"}]}]}]}], "\[IndentingNewLine]", 
+      "]"}], ";"}], "\[IndentingNewLine]", ",", 
+    RowBox[{"{", 
+     RowBox[{"i", ",", "1", ",", "3"}], "}"}], ",", 
+    RowBox[{"{", 
+     RowBox[{"j", ",", "1", ",", "3"}], "}"}]}], "]"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"lArt", "+=", 
+   RowBox[{
+    RowBox[{"-", "I"}], "*", 
+    RowBox[{"LiouvilleCommutator", "[", "h123", "]"}]}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"lArt", "//", "MatrixForm"}], "\[IndentingNewLine]", 
+ RowBox[{"lArt", "//", "Eigenvalues"}]}], "Input",
+ CellChangeTimes->{{3.9028889606942577`*^9, 3.902888971833473*^9}, {
+  3.902889052824255*^9, 3.902889158918006*^9}, {3.902889199197485*^9, 
+  3.902889422965994*^9}, {3.9028894553191147`*^9, 3.90288945957355*^9}, {
+  3.902889501886672*^9, 3.902889592542687*^9}},
+ CellLabel->
+  "In[289]:=",ExpressionUUID->"489a2680-d0c9-47f9-9038-5adcc646bf86"]
+}, Open  ]]
+}, Closed]],
+
+Cell["Ad Astra", "Subsubsection",
+ CellChangeTimes->{{3.9028897269727993`*^9, 
+  3.9028897304880466`*^9}},ExpressionUUID->"401f7712-9307-46ec-969f-\
+cc552144187c"]
+}, Open  ]]
+},
+WindowSize->{957., 1050.75},
+WindowMargins->{{Automatic, -1918.5}, {Automatic, 13.5}},
+FrontEndVersion->"13.0 for Linux x86 (64-bit) (December 2, 2021)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"7e76ce6c-f6a7-403e-ad19-b27ff7ed8014"
+]

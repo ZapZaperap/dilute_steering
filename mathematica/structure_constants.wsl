@@ -1,0 +1,50 @@
+#!/usr/bin/env wolframscript
+
+Clear[GellMann]
+GellMann[n_]:=GellMann[n]=Flatten[Table[(*Symmetric case*)SparseArray[{{j,k}->1,{k,j}->1},{n,n}],{k,2,n},{j,1,k-1}],1]~Join~Flatten[Table[(*Antisymmetric case*)SparseArray[{{j,k}->-I,{k,j}->+I},{n,n}],{k,2,n},{j,1,k-1}],1]~Join~Table[(*Diagonal case*)Sqrt[2/l/(l+1)] SparseArray[Table[{j,j}->1,{j,1,l}]~Join~{{l+1,l+1}->-l},{n,n}],{l,1,n-1}];
+
+Clear[CheckSUN];
+CheckSUN[basisList_]:=Module[{traceLessQ,hermitianQ,orthogonalQ},
+traceLessQ=And@@Table[Tr[x]==0,{x,basisList}];
+hermitianQ=And@@Table[HermitianMatrixQ[x],{x,basisList}];
+orthogonalQ=Table[Tr[x.y],{x,basisList},{y,basisList}]/2;
+orthogonalQ=orthogonalQ==IdentityMatrix[Length[basisList]];
+Return[And@@{traceLessQ,hermitianQ,orthogonalQ}]
+]
+
+Clear[StructureVec];
+StructureVec[a_,b_]:=Module[{out},
+out=LinearSolve[globalBasisFlatTrans,Flatten[Commutator[a,b]]];
+parallelCounter+=1;
+Print[{parallelCounter, " / ", Length[globalBasis]^2, " = ", N[parallelCounter/Length[globalBasis]^2*100], " %"}];
+Return[out]
+];
+
+Clear[TensorFlatten];
+TensorFlatten[x_]:=Flatten[x,{Range[1,2*nTotal,2],Range[1,2*nTotal,2]+1}];
+
+
+nTotal=3;
+GeneratePaulis[];
+localGMBasis=Join[GellMann[3],{IdentityMatrix[3]}];
+globalPauliListTotal=Flatten[Table[TensorProduct[localGMBasis[[i]],localGMBasis[[j]],localGMBasis[[k]]],{i,9},{j,9},{k,9}],2];
+
+globalBasis=TensorFlatten/@globalPauliListTotal//N;
+globalBasisFlat=Flatten/@globalBasis;
+globalBasisFlatTrans=Transpose[globalBasisFlat];
+
+
+CloseKernels[];
+LaunchKernels[16];
+
+parallelCounter=0;
+SetSharedVariable[parallelCounter];
+
+Print["Starting parallel computation"];
+DistributeDefinitions[globalBasis,globalBasisFlat,globalBasisFlatTrans];
+structureTensor=Monitor[
+ParallelTable[StructureVec[x,y],{x,globalBasis},{y,globalBasis}],
+{parallelCounter, "/ ", Length[globalBasis]^2, " = ",N[parallelCounter/Length[globalBasis]^2*100], " %"}
+];
+
+Export["~/documents/uni/promotion/ising-reservoir/mathematica/data/structure_constants_su3x3x3.dat", {globalBasis,structureTensor}, "Package"];

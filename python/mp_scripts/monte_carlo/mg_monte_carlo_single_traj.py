@@ -1,5 +1,7 @@
 import qutip as qt
-import jtools.qutip_tools as qtools
+from pathlib import Path
+
+from trajectory_output import SOLVER_OPTIONS, solve_trajectory, write_trajectory
 import h5py
 import pickle
 import numpy as np
@@ -16,6 +18,8 @@ parser.add_argument("n", help="Length of the chain", type=int)
 parser.add_argument("-job_id", help="Id of the slurm job", type=int, default=-1)
 parser.add_argument("-gamma", help="dissipation strength", type=float, default=0.1)
 parser.add_argument("-postfix", help="Custom name", type=str, default="")
+parser.add_argument("--data-dir", type=Path, default=Path("/home/jlangbehn/local_scratch/ising_reservoir/pickle/mg_propagation/monte_carlo"), help="Directory holding initialization and trajectory data")
+parser.add_argument("--seed", type=int, help="Replayable unsigned 64-bit random seed")
 args = parser.parse_args()
 
 mc_ind = args.mc_ind
@@ -29,10 +33,9 @@ print(f"Postfix: {postfix}")
 
 
 batch_size = 1000
-progress_bar = True
 print("Reading init data")
 with open(
-    f"/home/jlangbehn/local_scratch/ising_reservoir/pickle/mg_propagation/monte_carlo/mg_mc_init_{n}{postfix}.p",
+    args.data_dir / f"mg_mc_init_{n}{postfix}.p",
     "rb",
 ) as file:
     init_dict = pickle.load(file)
@@ -72,7 +75,6 @@ for key in ["proj_gs", "p0_list","p1_list","p05_list","p15_list"]:
 
 
 num_traj = 1
-gamma = 0.1
 overlap_goal = 1e-2
 
 # gap_estimate = 0.1666666666666496 * gamma / 10
@@ -80,22 +82,9 @@ gap_estimate = 0.006 * gamma / 10
 t_max = -np.log(overlap_goal) / gap_estimate
 t_list = np.linspace(0, t_max, 10000)
 
-t_max = 20000
-t_list_me = np.linspace(0, t_max, 1000)
 print(f"Starting array index {mc_ind} of job {job_id}")
 print(f"P2 min overlap: {min_overlap}")
 print(f"t max: {t_max}")
-
-opts_dict = {
-    "average_expect": False,
-    "store_final_state": True,
-    "num_cpus": 1,
-    "ntraj": num_traj,
-}
-opts = qt.Options()
-for key, value in opts_dict.items():
-    opts.__setattr__(key, value)
-
 
 attrs_dict = {
     "n": n,
@@ -111,8 +100,13 @@ attrs_dict = {
 mc_dir_no = mc_ind // batch_size
 mc_dir = f"mc_runs_#{str(mc_dir_no+1).zfill(4)}/"
 
-hdf5_path = f"/home/jlangbehn/local_scratch/ising_reservoir/pickle/mg_propagation/monte_carlo/n_{n}/gamma_{gamma:.1f}{postfix}/"
-hdf5_path += mc_dir + f"mc_{n}_{gamma}_#{mc_ind}.hdf5"
+hdf5_path = args.data_dir / f"n_{n}" / f"gamma_{gamma:.1f}{postfix}" / mc_dir / f"mc_{n}_{gamma}_#{mc_ind}.hdf5"
+t0_mc = time.time()
+print("Starting Monte Carlo @ ", dt.now())
+result, seed = solve_trajectory(
+    h_mg, psi_0, t_list, [np.sqrt(gamma) * jump for jump in jump_list], e_ops, args.seed
+)
+t0_write_out = time.time()
 with h5py.File(hdf5_path, "w") as f:
     f.attrs["mc_ind"] = mc_ind
     f.attrs["job_id"] = job_id
@@ -121,62 +115,21 @@ with h5py.File(hdf5_path, "w") as f:
     for key, value in attrs_dict.items():
         f.attrs[key] = value
     f.create_dataset("t_list", data=t_list)
-    dset = f.create_dataset("psi_0", data=psi_0)
+    dset = f.create_dataset("psi_0", data=psi_0.full())
     dset.attrs["p1_max"] = p1_max
     dset.attrs["eigenenergie_p1_max"] = eigenenergie_p1_max
     opts_grp = f.create_group("opts")
-    for key, value in opts_dict.items():
+    for key, value in SOLVER_OPTIONS.items():
         opts_grp.create_dataset(key, data=value)
 
-
-def h_pbar_func(t, args):
-    pbar = args["pbar"]
-    pbar.update(t)
-    return 0
-
-
-if progress_bar:
-    h_mg = [h_mg, [0 * h_mg, h_pbar_func]]
-    pbar = qtools.MyTextProgressBar(chunk_size=1, replace=False)
-    pbar.start(t_max)
-    pbar_args = {"pbar": pbar}
-else:
-    pbar_args = {}
-
-t1_prepare = time.time()
-t0_mc = t1_prepare
-
-print("Starting monte carlo @ ", dt.now())
-
-mc_result = qt.mcsolve(
-    h_mg,
-    psi_0,
-    t_list,
-    c_ops=[np.sqrt(gamma) * x for x in jump_list],
-    e_ops=e_ops,
-    progress_bar=None,
-    options=opts,
-    ntraj=num_traj,
-    args=pbar_args,
-)
-t1_mc = time.time()
-t0_write_out = t1_mc
-
-with h5py.File(hdf5_path, "a") as f:
-    f.attrs["t_prepare"] = t1_prepare - t0_prepare
-    f.attrs["t_mc"] = t1_mc - t0_mc
-    f.create_dataset("seeds", data=mc_result.seeds)
-    f.create_dataset("expect", data=mc_result.expect)
-    f.create_dataset(
-        "final_state", data=[x.data.toarray() for x in mc_result.final_state]
-    )
-    f.create_dataset("col_times", data=mc_result.col_times)
-    f.create_dataset("col_which", data=mc_result.col_which)
+    f.attrs["t_prepare"] = t0_mc - t0_prepare
+    f.attrs["t_mc"] = t0_write_out - t0_mc
+    write_trajectory(f, result, seed)
 
 t1_write_out = time.time()
 
 print(f"MC #{mc_ind} done!")
-print(f"\t preparation time: \t {(t1_prepare - t0_prepare):.2f}s")
-print(f"\t monte carlo time: \t {(t1_mc - t0_mc):.2f}s")
+print(f"\t preparation time: \t {(t0_mc - t0_prepare):.2f}s")
+print(f"\t monte carlo time: \t {(t0_write_out - t0_mc):.2f}s")
 print(f"\t write out time: \t {(t1_write_out - t0_write_out):.2f}s")
 print(f"\t TOTAL: \t {(t1_write_out - t0_prepare):.2f}s")

@@ -8,3 +8,5 @@ Research code for dissipative preparation of quantum spin-chain states, includin
 The Python code uses NumPy, SciPy, QuTiP, h5py, and the companion `jtools` package. Install the companion package into the same environment before using the analysis helpers.
 
 Historical datasets are external inputs. The trajectory scripts store results in HDF5.
+
+The AKLT and Majumdar–Ghosh single-trajectory runners use QuTiP 5. Pass `--data-dir` to select the directory containing the model's initialization pickle and pre-created run folders. Use `--seed` to replay a trajectory with the same model input and software versions. Each output stores the seed used by the solver.

@@ -29,20 +29,9 @@ qtools.generate_paulis(n)
 h_aklt = AKLT.h_aklt(n)
 jump_list = AKLT.jump_op_dilute(n)
 
-evals_aklt, estates_aklt = h_aklt.eigenstates()
 
 s2_coupler_list = qtools.globalize_and_rotate_op(AKLT.s2_coupler, n)
-s2_x_list = qtools.globalize_and_rotate_op(AKLT.s2_x)
-
-# h_coh_int = s2_x_list[0] + s2_x_list[1]
 h_coh_int = s2_coupler_list[0] + s2_coupler_list[1]
-
-
-ψ_aklt = estates_aklt[0]
-ρ_aklt = ψ_aklt * ψ_aklt.dag()
-ψ_aklt_np = np.array(ψ_aklt)[:, 0]
-ρ_aklt_np = np.array(ρ_aklt)
-ρ_aklt_flat = ρ_aklt_np.flatten()
 
 
 def my_mp_function(x):
@@ -58,15 +47,16 @@ def my_mp_function(x):
 
     ham = h_aklt + alpha * h_coh_int  # + alpha * h_coh_int
     c_ops = [np.sqrt(gamma) * x for x in jump_list]
-    liouvillian = qt.superoperator.liouvillian(H=ham, c_ops=c_ops)
+    liouvillian = qt.liouvillian(ham, c_ops=c_ops)
 
     try:
         evals_v_rand, _ = scipy.sparse.linalg.eigs(
-            liouvillian.data, k=50, which="LM", tol=0, sigma=-1e-15
+            liouvillian.to("csr").data.as_scipy(), k=50, which="LM", tol=0, sigma=-1e-15
         )
 
-    except Exception as e:
-        logger.warning("Eigensolver failed for %s: %s", x, e)
+    except scipy.sparse.linalg.ArpackError:
+        logger.exception("Eigensolver failed for %s", identifier)
+        raise
 
     out = {"e_vals_v_rand": evals_v_rand}
 

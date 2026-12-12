@@ -46,7 +46,7 @@ def my_mp_function(identifier, kwargs):
     gamma = kwargs["gamma"]
     ham = h_aklt + alpha * h_coh_int
     c_ops = [np.sqrt(gamma) * x for x in jump_list]
-    liouvillian = qt.superoperator.liouvillian(H=ham, c_ops=c_ops)
+    liouvillian = qt.liouvillian(ham, c_ops=c_ops)
     e_vals = liouvillian.eigenenergies()
     e_vals = np.array(sorted(e_vals, key=lambda x: np.abs(np.real(x))))
 

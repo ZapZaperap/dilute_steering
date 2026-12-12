@@ -35,22 +35,11 @@ def my_mp_function(identifier, kwargs):
 
     for ix, x in enumerate(estates):
         for iy, y in enumerate(estates):
-            rho_12 = (
-                MG.s01_basis_np.conj().T
-                @ qtools.my_ptrace(x, y, h_dim=4)
-                @ MG.s01_basis_np
-            )
-            rho_123 = (
-                MG.s0515_basis_np.conj().T
-                @ qtools.my_ptrace(x, y, h_dim=8)
-                @ MG.s0515_basis_np
-            )
+            p_array_0[ix, iy] = np.vdot(x, proj_0 @ y)
+            p_array_1[ix, iy] = np.vdot(x, proj_1 @ y)
 
-            p_array_0[ix, iy] = (x.conj().T @ proj_0 @ y)
-            p_array_1[ix, iy] = (x.conj().T @ proj_1 @ y)
-
-            p_array_05[ix, iy] = (x.conj().T @ proj_05 @ y)
-            p_array_15[ix, iy] = (x.conj().T @ proj_15 @ y)
+            p_array_05[ix, iy] = np.vdot(x, proj_05 @ y)
+            p_array_15[ix, iy] = np.vdot(x, proj_15 @ y)
 
     p_evals_0 = sorted(np.linalg.eigvalsh(p_array_0), key=abs)
     p_evals_1 = sorted(np.linalg.eigvalsh(p_array_1), key=abs)
@@ -120,22 +109,22 @@ for n in np.arange(4, 24, 2):
     t_setup_0 = time.time()
     h_mg_tot = MG.h_mg_tot(n, clebsch_gordan=True)
     logger.info('%s', "n = {n} \t Hamiltonian: done!".format(n=n))
-    proj_0 = np.array(qtools.globalize_operator(MG.proj_s0, n))
-    proj_1 = np.array(qtools.globalize_operator(MG.proj_s1, n))
-    proj_05 = np.array(qtools.globalize_operator(MG.proj_s05, n))
-    proj_15 = np.array(qtools.globalize_operator(MG.proj_s15, n))
+    proj_0 = qtools.globalize_operator(MG.proj_s0, n).to("csr").data.as_scipy()
+    proj_1 = qtools.globalize_operator(MG.proj_s1, n).to("csr").data.as_scipy()
+    proj_05 = qtools.globalize_operator(MG.proj_s05, n).to("csr").data.as_scipy()
+    proj_15 = qtools.globalize_operator(MG.proj_s15, n).to("csr").data.as_scipy()
     t_setup_1 = time.time()
     t_diag_0 = t_setup_1
     if True:
         k_evals = min(2 ** n - 2, 200)
         logger.info('n = %s \t starting diagonalizaion for %s / %s evals', n, k_evals, h_mg_tot.shape[0])
         evals_mg, estates_mg = scipy.sparse.linalg.eigsh(
-            h_mg_tot.data, k=k_evals, which="SM"
+            h_mg_tot.to("csr").data.as_scipy(), k=k_evals, which="SM"
         )
         estates_mg = estates_mg.T
     else:
-        evals_mg, estates_mg = h_mg.eigenstates()
-        estates_mg = np.array(estates_mg)[:, :, 0]
+        evals_mg, estates_mg = h_mg_tot.eigenstates()
+        estates_mg = qtools.qt_to_np(estates_mg)[:, :, 0]
     t_diag_1 = time.time()
 
     index_sort = np.argsort(evals_mg)

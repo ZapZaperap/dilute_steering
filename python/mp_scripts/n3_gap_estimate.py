@@ -36,7 +36,7 @@ def my_mp_function(identifier, kwargs):
     gamma = kwargs["gamma"]
     ham = alpha * h_aklt
     c_ops = [np.sqrt(gamma) * x for x in jump_list]
-    liouvillian = qt.superoperator.liouvillian(H=ham, c_ops=c_ops)
+    liouvillian = qt.liouvillian(ham, c_ops=c_ops)
 
     e_vals = liouvillian.eigenenergies()
     sorted_indices = np.argsort(np.abs(e_vals.real))

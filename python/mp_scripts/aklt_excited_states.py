@@ -21,7 +21,6 @@ import jtools.qutip_tools as qtools
 import multiprocessing as mp
 import scipy
 import gc
-import traceback
 import resource
 import argparse
 
@@ -109,7 +108,7 @@ def my_mp_collector(result):
 
 
 def my_mp_error_cb(e):
-    traceback.print_exception(type(e), e, e.__traceback__)
+    logger.error("AKLT excited-state worker failed", exc_info=e)
 
 
 ####################################################################
@@ -126,12 +125,12 @@ for n in n_list:
         k_evals = min(3 ** n - 2, 15)
         logger.info('n = %s \t starting diagonalizaion for %s / %s evals', n, k_evals, h_aklt.shape[0])
         evals_aklt, estates_aklt = scipy.sparse.linalg.eigsh(
-            h_aklt.data, k=k_evals, which="SM"
+            h_aklt.to("csr").data.as_scipy(), k=k_evals, which="SM"
         )
         estates_aklt = estates_aklt.T
     else:
         evals_aklt, estates_aklt = h_aklt.eigenstates()
-        estates_aklt = np.array(estates_aklt)[:, :, 0]
+        estates_aklt = qtools.qt_to_np(estates_aklt)[:, :, 0]
     t_diag_1 = time.time()
 
     index_sort = np.argsort(evals_aklt)

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+*.h5
+*.hdf5
+*.p
+*.pkl
+*.pickle
+*.npy
+*.npz
+/python/pickle/
+/python/plots/

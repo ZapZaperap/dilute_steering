@@ -7,6 +7,7 @@ See the [paper preprint](https://arxiv.org/abs/2311.05258).
 - `python/my_lib/` contains the models and trajectory analysis helpers.
 - `python/mp_scripts/` contains spectra, gap estimation, and trajectory scripts.
 - `python/majumdar_ghosh.ipynb` contains model checks and analysis of Majumdar–Ghosh results.
+- `python/aklt.ipynb` preserves the original AKLT analysis. Its opening note explains the historical data paths and legacy solver calls.
 - `python/thesis_plots.ipynb` reproduces the random-MPS histogram and the AKLT gap figure.
 - `python/topology/` contains the AKLT and Majumdar–Ghosh topology simulations and evaluations.
 - `mathematica/` contains symbolic calculations for the spin-chain models. Generated cells were stripped from the notebook sources.

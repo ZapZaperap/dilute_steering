@@ -11,6 +11,10 @@ NN - nearest neighbours
 Contact: Josias Langbehn JLangbehn@zedat.fu-berlin.de
 """
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import jtools.qutip_tools as qtools
 import numpy as np
 import qutip as qt
@@ -54,7 +58,7 @@ def h_aklt(n, proj=True, verbose=False, clebsch_gordan=False, pbc=True):
             if not pbc and i==n-1:
                 break
             if verbose:
-                print(f"{i + 1} / {n}", end="\n")
+                logger.debug('%s / %s', i + 1, n)
             h_aklt += proj_j_clebsch_gordan(n=n, j=2, i1=i, i2=i + 1)
         return h_aklt
 
@@ -67,7 +71,7 @@ def h_aklt(n, proj=True, verbose=False, clebsch_gordan=False, pbc=True):
         if not pbc and i == n - 1:
             break
         if verbose:
-            print(f"{i+1} / {n}", end="\n")
+            logger.debug('%s / %s', i + 1, n)
         h_aklt += qtools.rotate_operator(h12_qt, i, qutip=True)
     return h_aklt
 

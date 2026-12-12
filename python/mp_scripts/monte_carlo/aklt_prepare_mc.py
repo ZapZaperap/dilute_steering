@@ -1,3 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
 import numpy as np
 import AKLT
 import pickle
@@ -14,18 +21,18 @@ postfix = args.postfix
 if postfix and not postfix.startswith("_"):
     postfix = "_" + postfix
 
-print("Preparing Hamiltonian")
+logger.info('Preparing Hamiltonian')
 h_aklt = AKLT.h_aklt(n)
-print("Preparing additional coherent interactions")
+logger.info('Preparing additional coherent interactions')
 s2_x_list = qtools.globalize_and_rotate_op(AKLT.s2_x, n)
 h_aklt += sum(s2_x_list[:-1])
-print("Preparing Jump Op")
+logger.info('Preparing Jump Op')
 jump_list = AKLT.jump_op_dilute(n)
-print("Preparing Projector")
+logger.info('Preparing Projector')
 proj_s2_global = AKLT.proj_s2_global(n)
-print("Preparing AKLT state")
+logger.info('Preparing AKLT state')
 psi_aklt = AKLT.mps_aklt(n)
-print("Preparing Projectors")
+logger.info('Preparing Projectors')
 p0_list = qtools.globalize_and_rotate_op(AKLT.proj_s0, n)
 p1_list = qtools.globalize_and_rotate_op(AKLT.proj_s1, n)
 p2_list = qtools.globalize_and_rotate_op(AKLT.proj_s2, n)
@@ -39,13 +46,13 @@ aklt_mc_init = {
     "p2_list": p2_list,
 }
 
-print("Trying to open eigenstates")
+logger.info('Trying to open eigenstates')
 try:
     with open(
         f"/local_scratch/jlangbehn/ising_reservoir/pickle/aklt_excited_states/aklt_excited_states_{n}.p",
         "rb",
     ) as file:
-        print("Found eigenstates")
+        logger.info('Found eigenstates')
         excited_dict = pickle.load(file)
 
         evals = excited_dict["evals"]
@@ -72,7 +79,7 @@ try:
     aklt_mc_init["eigenenergie_p2_max"] = p2_max[0]
 except FileNotFoundError:
     aklt_mc_init["psi_rand"] = qt.rand_ket(3 ** n, dims=psi_aklt.dims)
-    print("File not found :(")
+    logger.warning("AKLT excited-state input is missing")
 
 with open(
     f"/local_scratch/jlangbehn/ising_reservoir/pickle/aklt_propagation/monte_carlo/aklt_mc_init_{n}{postfix}.p",

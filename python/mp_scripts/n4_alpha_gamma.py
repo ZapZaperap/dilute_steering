@@ -1,3 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
 import os
 
 os.environ["OMP_NUM_THREADS"] = "1"  # export OMP_NUM_THREADS=4
@@ -12,7 +19,6 @@ import pickle
 import itertools
 import time
 import multiprocessing as mp
-import tqdm
 import jtools.qutip_tools as qtools
 import numpy as np
 import qutip as qt
@@ -60,8 +66,7 @@ def my_mp_function(x):
         )
 
     except Exception as e:
-        print("")
-        print(identifier, e)
+        logger.warning("Eigensolver failed for %s: %s", x, e)
 
     out = {"e_vals_v_rand": evals_v_rand}
 
@@ -86,16 +91,13 @@ def my_mp_collector(result):
         c_percent = new_percent
         ellapsed_time = time.time() - t_start
         left_time = round(ellapsed_time / (c_percent + 0.001) - ellapsed_time)
-        print(
-            "n={n} \t Progress: {p_count} / {N} = {x} %  \t ETA: {y} seconds".format(
+        logger.info('%s', "n={n} \t Progress: {p_count} / {N} = {x} %  \t ETA: {y} seconds".format(
                 x=round(c_percent * 10000) / 100,
                 y=left_time,
                 p_count=len(main_dict["data"]),
                 N=no_data,
                 n=n,
-            ),
-            end="\r",
-        )
+            ))
 
     identifier, out = result
 
@@ -105,7 +107,7 @@ def my_mp_collector(result):
 
 
 def my_mp_error_cb(x):
-    print(x)
+    logger.error("Alpha-gamma worker failed: %s", x)
 
 
 ####################################################################
@@ -149,9 +151,8 @@ try:
         #                 error_callback=my_mp_error_cb)
     results = []
     # job_list = job_list[50*100+120:]
-    for x in tqdm.tqdm(
-        pool.imap_unordered(my_mp_function, job_list), total=len(job_list)
-    ):
+    logger.info("Starting sweep with %d jobs", len(job_list))
+    for x in pool.imap_unordered(my_mp_function, job_list):
         results.append(x)
 
     pool.close()
@@ -160,14 +161,14 @@ try:
     for x in results:
         identifier, out = x
         main_dict["data"][identifier] = out
-    print("Multiprocessing done!")
+    logger.info('Multiprocessing done!')
     with open(
         "/local_scratch/jlangbehn/ising_reservoir/pickle/n4_alpha_gamma_s2x_no_zoom.p",
         "wb",
     ) as file:
         pickle.dump(main_dict, file)
-    print("Dumping output ...")
-    print(" Done! ")
+    logger.info('Dumping output ...')
+    logger.info('Done!')
 except KeyboardInterrupt:
     pool.close()
     pool.terminate()

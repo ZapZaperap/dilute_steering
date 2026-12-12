@@ -1,3 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
 import os
 
 no_threads = 14
@@ -86,16 +93,13 @@ def my_mp_collector(result):
         c_percent = new_percent
         ellapsed_time = time.time() - t_start
         left_time = round(ellapsed_time / (c_percent + 0.001) - ellapsed_time)
-        print(
-            "n={n} \t Progress: {p_count} / {N} = {x} %  \t ETA: {y} seconds".format(
+        logger.info('%s', "n={n} \t Progress: {p_count} / {N} = {x} %  \t ETA: {y} seconds".format(
                 x=round(c_percent * 10000) / 100,
                 y=left_time,
                 p_count=len(main_dict["data"]),
                 N=no_data,
                 n=n,
-            ),
-            end="\r",
-        )
+            ))
 
     identifier, out = result
 
@@ -112,17 +116,15 @@ def my_mp_error_cb(e):
 
 for n in n_list:
     gc.collect()
-    print("Starting with n = ", n)
+    logger.info('Starting with n = %s', n)
     t_setup_0 = time.time()
     h_aklt = AKLT.h_aklt(n, clebsch_gordan=True)
-    print("n = {n} \t Hamiltonian: done!".format(n=n))
+    logger.info('%s', "n = {n} \t Hamiltonian: done!".format(n=n))
     t_setup_1 = time.time()
     t_diag_0 = t_setup_1
     if True:
         k_evals = min(3 ** n - 2, 15)
-        print(
-            f"n = {n} \t starting diagonalizaion for {k_evals} / {h_aklt.shape[0]} evals"
-        )
+        logger.info('n = %s \t starting diagonalizaion for %s / %s evals', n, k_evals, h_aklt.shape[0])
         evals_aklt, estates_aklt = scipy.sparse.linalg.eigsh(
             h_aklt.data, k=k_evals, which="SM"
         )
@@ -135,7 +137,7 @@ for n in n_list:
     index_sort = np.argsort(evals_aklt)
     evals_aklt = evals_aklt[index_sort]
     estates_aklt = estates_aklt[index_sort]
-    print("n = {n} \t diagonalization: done!".format(n=n))
+    logger.info('%s', "n = {n} \t diagonalization: done!".format(n=n))
 
     for tol in range(4, 16):
         evals_unique = np.unique(evals_aklt.round(decimals=tol))
@@ -144,13 +146,10 @@ for n in n_list:
         ]
         degeneracy_list = [len(x) for x in index_partition]
         if sum(degeneracy_list) == len(evals_aklt):
-            print(
-                "Partitioning sanity check at {tol}: ".format(tol=tol),
-                sum(degeneracy_list) == len(evals_aklt),
-            )
+            logger.info('%s %s', "Partitioning sanity check at {tol}: ".format(tol=tol), sum(degeneracy_list) == len(evals_aklt))
             break
     if sum(degeneracy_list) != len(evals_aklt):
-        print("WARNING: No partitioning found!")
+        logger.warning('No partitioning found!')
 
     no_data = len(degeneracy_list)
 
@@ -187,10 +186,10 @@ for n in n_list:
         c_max_mem = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         main_dict["max_mem"] = c_max_mem
         main_dict["no_threads"] = no_threads
-        print("\nMem", c_max_mem)
+        logger.info('Mem %s', c_max_mem)
 
-        print("Multiprocessing done!")
-        print("Dumping output ...")
+        logger.info('Multiprocessing done!')
+        logger.info('Dumping output ...')
         with open(
             "/home/jlangbehn/local_scratch/ising_reservoir/pickle/aklt_excited_states/aklt_excited_states_{n}_test.p".format(
                 n=n
@@ -198,7 +197,7 @@ for n in n_list:
             "wb",
         ) as file:
             pickle.dump(main_dict, file)
-        print(" Done! ")
+        logger.info('Done!')
     except KeyboardInterrupt:
         pool.close()
         pool.terminate()

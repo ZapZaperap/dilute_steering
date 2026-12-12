@@ -12,6 +12,10 @@ NN - nearest neighbours
 Contact: Josias Langbehn JLangbehn@zedat.fu-berlin.de
 """
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import gc
 
 import jtools.qutip_tools as qtools
@@ -80,7 +84,7 @@ def proj_j_clebsch_gordan(n, j, i1, i2, i3, verbose=False):
     i1, i2, i3 = i1 % n, i2 % n, i3 % n
     i1, i2, i3 = sorted([i1, i2, i3])
     if verbose:
-        print(f"i1: {i1} \t i2: {i2} \t i3: {i3}")
+        logger.debug('i1: %s \t i2: %s \t i3: %s', i1, i2, i3)
     s = 1 / 2
     dim_s = int(2 * s + 1)
 

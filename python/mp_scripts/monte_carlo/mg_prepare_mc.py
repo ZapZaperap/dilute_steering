@@ -1,3 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
 import numpy as np
 import qutip as qt
 import majumdar_ghosh as MG
@@ -14,20 +21,20 @@ args = parser.parse_args()
 postfix = args.postfix
 if postfix and not postfix.startswith("_"):
     postfix = "_" + postfix
-print(f"Postfix: {postfix}")
+logger.info('Postfix: %s', postfix)
 
 n = args.n
-print("Preparing Hamiltonian")
+logger.info('Preparing Hamiltonian')
 h_mg = MG.h_mg_tot(n, clebsch_gordan=True)
-print("Preparing Jump Op")
+logger.info('Preparing Jump Op')
 jump_list = MG.jump_op_dilute(n, c_ops=MG.u_list)
 jump_list_15_to_05 = MG.jump_op_dilute(n, c_ops=MG.u_list_15)
-print("Preparing MG state")
+logger.info('Preparing MG state')
 v1, v2 = MG.mg_ground_state(n)
 w1, w2 = scipy.linalg.orth(np.array([v1,v2])[:,:,0].T).T
 w1, w2 = qt.Qobj(w1, dims=v1.dims), qt.Qobj(w2, dims=v2.dims)
 proj_gs = qt.ket2dm(w1) + qt.ket2dm(w2)
-print("Preparing Projectors")
+logger.info('Preparing Projectors')
 #p0_list = qtools.globalize_and_rotate_op(MG.proj_s0, n)
 #p1_list = qtools.globalize_and_rotate_op(MG.proj_s1, n)
 #p05_list = qtools.globalize_and_rotate_op(MG.proj_s05, n)
@@ -46,13 +53,13 @@ mg_mc_init = {
 #    "p15_list": p15_list,
 }
 
-print("Trying to open eigenstates")
+logger.info('Trying to open eigenstates')
 try:
     with open(
         f"/home/jlangbehn/local_scratch/ising_reservoir/pickle/mg_excited_states/majumdar_ghosh_excited_states_{n}.p",
         "rb",
     ) as file:
-        print("Found eigenstates")
+        logger.info('Found eigenstates')
         excited_dict = pickle.load(file)
 
         evals = excited_dict["evals"]
@@ -79,7 +86,7 @@ try:
     mg_mc_init["eigenenergie_p1_max"] = p1_max[0]
 except FileNotFoundError:
     mg_mc_init["psi_max"] = qt.rand_ket(2 ** n, dims=v1.dims)
-    print("File not found :(")
+    logger.warning("Majumdar–Ghosh excited-state input is missing")
 
 
 with open(

@@ -1,3 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
 import os
 
 os.environ["OMP_NUM_THREADS"] = "1"  # export OMP_NUM_THREADS=4
@@ -66,16 +73,13 @@ def my_mp_collector(result):
         c_percent = new_percent
         ellapsed_time = time.time() - t_start
         left_time = round(ellapsed_time / (c_percent + 0.001) - ellapsed_time)
-        print(
-            "n={n} \t Progress: {p_count} / {N} = {x} %  \t ETA: {y} seconds".format(
+        logger.info('%s', "n={n} \t Progress: {p_count} / {N} = {x} %  \t ETA: {y} seconds".format(
                 x=round(c_percent * 10000) / 100,
                 y=left_time,
                 p_count=len(main_dict["data"]),
                 N=no_data,
                 n=n,
-            ),
-            end="\r",
-        )
+            ))
 
     identifier, out = result
 
@@ -85,7 +89,7 @@ def my_mp_collector(result):
 
 
 def my_mp_error_cb(x):
-    print(x)
+    logger.error("Alpha-gamma worker failed: %s", x)
 
 
 ####################################################################
@@ -132,14 +136,14 @@ try:
     pool.close()
     pool.join()
 
-    print("Multiprocessing done!")
-    print("Dumping output ...")
+    logger.info('Multiprocessing done!')
+    logger.info('Dumping output ...')
     with open(
         "/local_scratch/jlangbehn/ising_reservoir/pickle/aklt_add_coherent/n3_alpha_gamma_j2x_half_zoom.p",
         "wb",
     ) as file:
         pickle.dump(main_dict, file)
-    print(" Done! ")
+    logger.info('Done!')
 except KeyboardInterrupt:
     pool.close()
     pool.terminate()

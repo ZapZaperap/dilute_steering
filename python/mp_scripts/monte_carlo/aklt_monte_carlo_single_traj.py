@@ -1,3 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
 import qutip as qt
 from pathlib import Path
 
@@ -7,7 +14,6 @@ import pickle
 import numpy as np
 import argparse
 import time
-from datetime import datetime as dt
 
 t0_prepare = time.time()
 
@@ -28,7 +34,7 @@ gamma = args.gamma
 postfix = args.postfix
 if postfix and not postfix.startswith("_"):
     postfix = "_" + postfix
-print(f"Postfix: {postfix}")
+logger.info('Postfix: %s', postfix)
 
 batch_size = 1000
 
@@ -48,23 +54,23 @@ e_ops = [rho_aklt]
 if "psi_max" in init_dict:
     psi_0 = init_dict["psi_max"]
 elif "psi_rand" in init_dict:
-    print("No initial state (psi max) found. Using the provided random sate.")
+    logger.info('No initial state (psi max) found. Using the provided random sate.')
     psi_0 = init_dict["psi_rand"]
 elif "psi_0" in init_dict:
-    print("No initial state (psi max, psi rand) found. Using custom state psi_0.")
+    logger.info('No initial state (psi max, psi rand) found. Using custom state psi_0.')
     psi_0 = init_dict["psi_0"]
 else:
-    print("No initial state found!")
+    logger.info('No initial state found!')
     raise ValueError
 
 try:
-    print("Including projection expectation values")
+    logger.info('Including projection expectation values')
     p0_list = init_dict["p0_list"]
     p1_list = init_dict["p1_list"]
     p2_list = init_dict["p2_list"]
     e_ops += p0_list + p1_list + p2_list
 except KeyError:
-    print("Without projection expectation values")
+    logger.info('Without projection expectation values')
 
 min_overlap = init_dict.get("p2_min", -1)
 p2_max = init_dict.get("p2_max", -1)
@@ -77,10 +83,10 @@ overlap_goal = 1e-2
 gap_estimate = 0.003734156385165801 * gamma / 10
 t_max = -np.log(overlap_goal) / gap_estimate
 t_list = np.linspace(0, t_max, 10000)
-print(f"Starting array index {mc_ind} of job {job_id}")
-print(f"P2 min overlap: {min_overlap}")
-print(f"t max: {t_max}")
-print(f"gamma: {gamma:.1f}")
+logger.info('Starting array index %s of job %s', mc_ind, job_id)
+logger.info('P2 min overlap: %s', min_overlap)
+logger.info('t max: %s', t_max)
+logger.info('gamma: %.1f', gamma)
 
 attrs_dict = {
     "n": n,
@@ -98,7 +104,7 @@ mc_dir = f"mc_runs_#{str(mc_dir_no+1).zfill(4)}/"
 
 hdf5_path = args.data_dir / f"n_{n}" / f"gamma_{gamma:.1f}{postfix}" / mc_dir / f"mc_{n}_{gamma}_#{mc_ind}.hdf5"
 t0_mc = time.time()
-print("Starting Monte Carlo @ ", dt.now())
+logger.info("Starting AKLT Monte Carlo trajectory")
 result, seed = solve_trajectory(
     h_aklt, psi_0, t_list, [np.sqrt(gamma) * jump for jump in jump_list], e_ops, args.seed
 )
@@ -123,8 +129,8 @@ with h5py.File(hdf5_path, "w") as f:
 
 t1_write_out = time.time()
 
-print(f"MC #{mc_ind} done!")
-print(f"\t preparation time: \t {(t0_mc - t0_prepare):.2f}s")
-print(f"\t monte carlo time: \t {(t0_write_out - t0_mc):.2f}s")
-print(f"\t write out time: \t {(t1_write_out - t0_write_out):.2f}s")
-print(f"\t TOTAL: \t {(t1_write_out - t0_prepare):.2f}s")
+logger.info("Wrote AKLT trajectory %d to %s", mc_ind, hdf5_path)
+logger.info('preparation time: \t %.2fs', t0_mc - t0_prepare)
+logger.info('monte carlo time: \t %.2fs', t0_write_out - t0_mc)
+logger.info('write out time: \t %.2fs', t1_write_out - t0_write_out)
+logger.info('TOTAL: \t %.2fs', t1_write_out - t0_prepare)
